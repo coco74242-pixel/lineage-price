@@ -116,8 +116,8 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
     .t td.trend{text-align:left;vertical-align:middle;padding-top:4px;padding-bottom:4px}
     .trend-spark{display:block;width:84px;height:28px}
     .trend-meta{display:block;font-size:10px;font-weight:700;line-height:1.2;margin-top:1px}
-    .trend-meta.up{color:var(--red)}
-    .trend-meta.down{color:var(--green)}
+    .trend-meta.up{color:var(--green)}
+    .trend-meta.down{color:var(--red)}
     .trend-meta.flat{color:var(--muted)}
     .trend-empty{color:var(--muted)}
     body.curve-open{overflow:hidden}
@@ -258,7 +258,7 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
   </section>
   <table class="t">
     <thead><tr>
-      <th>遊戲服</th><th>最低價<span class="unit">人民幣/萬</span></th><th>三天走勢</th><th>均價</th>
+      <th>遊戲服</th><th>三天走勢</th><th>最低價<span class="unit">人民幣/萬</span></th><th>均價</th>
       <th class="my">我的成本均價</th>
       <th>成本 1台幣=多少金</th>
       <th class="my">我的1台幣成本</th>
@@ -493,7 +493,7 @@ function sparkSvg(pts){
   const y=function(p){return pad+(1-(p.low-min)/(max-min))*(h-2*pad)};
   const last=pts[pts.length-1].low,first=pts[0].low;
   const down=last<first-1e-9,up=last>first+1e-9;
-  const color=down?'#1e8449':up?'#c0392b':'#78716c';
+  const color=down?'#c0392b':up?'#1e8449':'#78716c';
   const ptsAttr=pts.map(function(p){return x(p).toFixed(1)+','+y(p).toFixed(1)}).join(' ');
   return '<svg class="trend-spark" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><polyline fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="'+ptsAttr+'"/></svg>';
 }
@@ -547,7 +547,7 @@ async function load(){
       const histPts=(histAll[x.name]&&histAll[x.name].points)||[];
       const trendHtml=trendCell(histPts,err?null:curLow,nowMs,err);
       return `<tr class="${esc(x.tag)}">${nameCell}`+
-        `<td class="low">${esc(x.low)}</td>${trendHtml}<td class="avg">${esc(x.avg)}</td><td class="my${my?' mine':''}">${my?esc(my.avg):pend}</td>`+
+        `${trendHtml}<td class="low">${esc(x.low)}</td><td class="avg">${esc(x.avg)}</td><td class="my${my?' mine':''}">${my?esc(my.avg):pend}</td>`+
         `<td class="cost">${esc(x.cost)}</td><td class="my${my?' mine':''}">${my?esc(my.cost):pend}</td><td class="my${my?' mine':''}">${my?esc(my.p3):pend}</td>`+
         `<td class="my${my?' mine':''}">${my?esc(my.p4):pend}</td><td class="my${my?' mine':''}">${my?esc(my.qty):pend}</td></tr>`;
     }).join('');
