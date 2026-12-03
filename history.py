@@ -138,6 +138,25 @@ def price_dd373(data: dict, server: str) -> tuple[float | None, float | None, fl
     return cost, rate, low
 
 
+def listing_count(data: dict, server: str) -> int | None:
+    """掛單數 n：data.json raw 裡這一服本輪「为您找到 N 条记录」。沒有就不寫。"""
+    if not data or not data.get("ok"):
+        return None
+    raw = next(
+        (
+            r
+            for r in (data.get("raw") or [])
+            if r.get("name") == server and "error" not in r
+        ),
+        None,
+    )
+    n = raw.get("n") if raw else None
+    if isinstance(n, bool) or not isinstance(n, (int, float)):
+        return None
+    n = int(n)
+    return n if n > 0 else None
+
+
 def load_history(path: Path, server: str) -> dict:
     hist = load_json(path)
     points = hist.get("points") if isinstance(hist, dict) else None
@@ -252,13 +271,17 @@ def record_server(server: str, path: Path, data: dict, now: datetime) -> str:
         "rate": rate,
         "low": low,
     }
+    n_listings = listing_count(data, server)
+    if n_listings is not None:
+        point["n"] = n_listings
     hist["points"] = prune(hist["points"], now)
     hist["points"].append(point)
     write_history(path, hist)
     extra = f" seeded={seeded}" if seeded else ""
+    hang = f" listings={n_listings}" if n_listings is not None else ""
     return (
         f"HISTORY appended {server} {point['ts']} pdd373={pdd} low={low} rate={rate} "
-        f"n={len(hist['points'])}{extra}"
+        f"n={len(hist['points'])}{hang}{extra}"
     )
 
 

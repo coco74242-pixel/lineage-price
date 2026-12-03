@@ -138,8 +138,11 @@ def fill(rows, budget):                                          # 原 98 行
 
 def scan(code, budget):                                          # 原 112 行
     rows, pages, page = [], 1, 1
+    listing_count = None
     while page <= pages:
         count, found = parse_page(fetch_html(URL.format(code=code, page=page)))
+        if listing_count is None:
+            listing_count = count  # 頁面「为您找到 N 条记录」，只輸出、不參與算價
         rows += found
         pages = (count + 19) // 20 or 1
         bought, spent = fill(rows, budget)
@@ -149,7 +152,7 @@ def scan(code, budget):                                          # 原 112 行
         time.sleep(PAGE_DELAY)
     if not rows or not bought:
         raise ValueError('沒有買得到的賣單')
-    return min(r[0] for r in rows), bought, spent, rows
+    return min(r[0] for r in rows), bought, spent, rows, listing_count
 
 
 # ---- 匯率（原 read_rate / current_rate；Rate.ps1 改成 fetch_bot_rate）----
@@ -244,11 +247,13 @@ def run_round(on_row=None, listings_out=None):                   # 原 163 行
     errors, results = [], []
     for name, code in SERVERS.items():
         try:
-            low, bought, spent, listings = scan(code, BUDGET_TWD / rate)
+            low, bought, spent, listings, listing_count = scan(code, BUDGET_TWD / rate)
             avg = spent / bought
             cost = rate * avg
             res = {'name': name, 'low': low, 'avg': avg, 'bought': bought,
                    'spent_twd': spent * rate, 'rate': rate, 'cost_per_twd': 10000 / cost}
+            if isinstance(listing_count, int) and not isinstance(listing_count, bool) and listing_count > 0:
+                res['n'] = listing_count
             if listings_out is not None and name in ALERT_SERVERS:
                 listings_out[name] = {
                     'code': code,

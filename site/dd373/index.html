@@ -87,7 +87,7 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
 
     .chartbox{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:12.5px}
     .chartbox h2{font-size:13px;margin:0 0 6px;font-weight:700}
-    .chartbox .chart-wrap{position:relative;height:220px}
+    .chartbox .chart-wrap{position:relative;height:320px}
     .chartbox .chart-empty{color:var(--muted);margin:12px 0;text-align:center}
     .chartbox .chart-note{font-size:12px;color:var(--muted);margin:6px 0 0}
     .t td.srv .srv-name{display:block}
@@ -123,7 +123,7 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
     .cmodal-close{background:transparent;border:0;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
     .cmodal-close:hover{color:var(--ink)}
     .cmodal .chartbox{margin-top:0;border:0;padding:0}
-    .cmodal .chart-wrap{height:240px}
+    .cmodal .chart-wrap{height:340px}
     .chart-list{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-height:280px;overflow-y:auto;font-variant-numeric:tabular-nums}
     .chart-list-head,.chart-list li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px}
     .chart-list-head{background:#efe9df;color:var(--muted);font-size:12px;font-weight:600;position:sticky;top:0}
@@ -331,7 +331,7 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
     <section class="chartbox" id="curveModalBox">
       <p class="chart-empty" hidden>開始記錄中，下一輪抓價後會出現第一個點。</p>
       <div class="chart-wrap"><canvas id="curveModalChart"></canvas></div>
-      <p class="chart-note">單位：成本 人民幣／萬金（5 萬台幣掃單均價）。便宜往下、變貴往上。缺資料或來源被擋時，該段線會中斷。清單由新到舊。</p>
+      <p class="chart-note">單位：成本 人民幣／萬金（5 萬台幣掃單均價）。便宜往下、變貴往上。下方量柱是該輪掛單數（不是成交量）；沒有掛單數的歷史點不畫柱。缺價格或來源被擋時，該段線會中斷。清單由新到舊。</p>
       <ol class="chart-list" hidden></ol>
     </section>
   </div>

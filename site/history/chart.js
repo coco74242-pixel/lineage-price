@@ -71,6 +71,15 @@
     if (typeof v !== "number") return "";
     return v.toLocaleString("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + " 台幣／萬";
   }
+  function listingN(p) {
+    var n = p && p.n;
+    if (typeof n !== "number" || !isFinite(n) || n < 0) return null;
+    return n;
+  }
+  function fmtListings(n) {
+    if (n == null) return "";
+    return n.toLocaleString("zh-TW") + " 掛單";
+  }
 
   function showEmpty(box, msg) {
     var empty = $(".chart-empty", box);
@@ -90,7 +99,9 @@
     var rows = points.slice().reverse().map(function (p) {
       var rmb = rmbPerWan(p);
       var gold = typeof p.pdd373 === "number" ? fmtGold(p.pdd373) : "";
-      var price = rmb == null ? "無資料" : (fmtRmb(rmb) + (gold ? "<span class=\"sub\">" + gold + "</span>" : ""));
+      var hang = fmtListings(listingN(p));
+      var extra = (gold ? gold : "") + (hang ? (gold ? " · " : "") + hang : "");
+      var price = rmb == null ? "無資料" : (fmtRmb(rmb) + (extra ? "<span class=\"sub\">" + extra + "</span>" : ""));
       return "<li><span class=\"t\">" + fmtListTime(p.ts, p.ts_ms) + "</span><span class=\"p\">" + price + "</span></li>";
     }).join("");
     list.innerHTML = "<div class=\"chart-list-head\"><span>時間（台北）</span><span>成本 人民幣／萬</span></div>" + rows;
@@ -131,6 +142,7 @@
     renderList(box, points);
     var labels = points.map(function (p) { return fmtLabel(p.ts, p.ts_ms); });
     var cdd = points.map(function (p) { return rmbPerWan(p); });
+    var vols = points.map(function (p) { return listingN(p); });
     if (box._chart) box._chart.destroy();
     box._chart = new Chart(canvas.getContext("2d"), {
       type: "line",
@@ -138,15 +150,30 @@
         labels: labels,
         datasets: [
           {
+            type: "line",
             label: "成本 人民幣／萬",
             data: cdd,
+            yAxisID: "y",
             borderColor: "#b45309",
             backgroundColor: "rgba(180,83,9,.12)",
             borderWidth: 2,
             pointRadius: 1.5,
             pointHoverRadius: 4,
             tension: 0.15,
-            spanGaps: false
+            spanGaps: false,
+            order: 0
+          },
+          {
+            type: "bar",
+            label: "掛單數",
+            data: vols,
+            yAxisID: "yVol",
+            backgroundColor: "rgba(15,118,110,.45)",
+            borderColor: "rgba(15,118,110,.75)",
+            borderWidth: 0,
+            barPercentage: 0.85,
+            categoryPercentage: 0.9,
+            order: 1
           }
         ]
       },
@@ -161,12 +188,18 @@
               label: function (ctx) {
                 var i = ctx.dataIndex;
                 var p = points[i] || {};
+                if (ctx.dataset && ctx.dataset.yAxisID === "yVol") {
+                  var n = listingN(p);
+                  return n == null ? "掛單數：無資料" : "掛單數：" + n.toLocaleString("zh-TW");
+                }
                 var rmb = ctx.parsed.y;
                 if (rmb == null) return "成本：無資料";
                 var lines = ["成本：" + fmtRmb(rmb)];
                 var twd = twdPerWan(p);
                 if (twd != null) lines.push(fmtTwd(twd));
                 if (typeof p.pdd373 === "number") lines.push(fmtGold(p.pdd373));
+                var hang = listingN(p);
+                if (hang != null) lines.push("掛單數：" + hang.toLocaleString("zh-TW"));
                 return lines;
               }
             }
@@ -174,10 +207,14 @@
         },
         scales: {
           x: {
+            offset: true,
             ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12, font: { size: 10 } },
             grid: { color: "rgba(0,0,0,.05)" }
           },
           y: {
+            stack: "pane",
+            stackWeight: 3,
+            position: "left",
             title: { display: true, text: "成本 人民幣/萬", font: { size: 11 } },
             reverse: false,
             ticks: {
@@ -187,6 +224,19 @@
               }
             },
             grid: { color: "rgba(0,0,0,.06)" }
+          },
+          yVol: {
+            stack: "pane",
+            stackWeight: 1,
+            position: "left",
+            beginAtZero: true,
+            title: { display: true, text: "掛單數", font: { size: 11 } },
+            ticks: {
+              font: { size: 10 },
+              precision: 0,
+              callback: function (v) { return Number(v).toLocaleString("zh-TW"); }
+            },
+            grid: { color: "rgba(0,0,0,.05)" }
           }
         }
       }
