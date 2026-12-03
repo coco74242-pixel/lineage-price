@@ -113,6 +113,13 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
     .t td.srv{white-space:normal}
     .ath-badge{display:inline-block;margin-top:3px;background:var(--amber-bg);color:#92400e;border:1px solid #f5d78a;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;line-height:1.35;letter-spacing:.02em}
     .ath-badge .ath-meta{display:block;font-weight:600;font-size:10px;color:#b45309;letter-spacing:0}
+    .t td.trend{text-align:left;vertical-align:middle;padding-top:4px;padding-bottom:4px}
+    .trend-spark{display:block;width:84px;height:28px}
+    .trend-meta{display:block;font-size:10px;font-weight:700;line-height:1.2;margin-top:1px}
+    .trend-meta.up{color:var(--red)}
+    .trend-meta.down{color:var(--green)}
+    .trend-meta.flat{color:var(--muted)}
+    .trend-empty{color:var(--muted)}
     body.curve-open{overflow:hidden}
     .cmodal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
     .cmodal[hidden]{display:none}
@@ -251,18 +258,19 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
   </section>
   <table class="t">
     <thead><tr>
-      <th>遊戲服</th><th>最低價<span class="unit">人民幣/萬</span></th><th>均價</th>
+      <th>遊戲服</th><th>最低價<span class="unit">人民幣/萬</span></th><th>三天走勢</th><th>均價</th>
       <th class="my">我的成本均價</th>
       <th>成本 1台幣=多少金</th>
       <th class="my">我的1台幣成本</th>
       <th class="my">3% 1台幣=多少金</th><th class="my">4% 1台幣=多少金</th>
       <th class="my">幣量(萬金)</th>
     </tr></thead>
-    <tbody id="rows"><tr><td colspan="9" style="text-align:center;color:#78716c;padding:20px">載入中…</td></tr></tbody>
+    <tbody id="rows"><tr><td colspan="10" style="text-align:center;color:#78716c;padding:20px">載入中…</td></tr></tbody>
   </table>
   <div class="legend">
     <span>均價比上一輪 <span class="r">▲ 變貴</span>／<span class="g">▼ 變便宜</span></span>
     <span>價格單位：人民幣／萬金</span>
+    <span>三天走勢：近 72 小時最低價（人民幣／萬）小圖，只顯示在這張表，便宜往下；缺資料不補</span>
     <span><span class="ath-badge" style="margin-top:0;vertical-align:middle">歷史最低價</span> 這一服目前最低價（人民幣／萬）等於或低於該服曲線紀錄裡買方看過最便宜的一次，並標出那個價格和日期</span>
     <span><span class="pending">斜紋欄</span> 我的成本、3%、4%、幣量：待接訂單（需登入 DD373）</span>
   </div>
@@ -436,26 +444,79 @@ function bestLowOf(points){
   });
   return best;
 }
-async function loadHistLows(){
+async function loadHistories(){
   const map={};
   await Promise.all(Object.entries(SEEN_HIST).map(async function(ent){
     const name=ent[0],file=ent[1];
     try{
       const h=await (await fetch('../history/'+file+'.json?t='+Date.now(),{cache:'no-store'})).json();
-      const best=bestLowOf(h.points);
-      if(best) map[name]=best;
-    }catch(e){}
+      map[name]={points:Array.isArray(h.points)?h.points:[], best:bestLowOf(h.points)};
+    }catch(e){map[name]={points:[],best:null}}
   }));
   return map;
+}
+function histPointMs(p){
+  if(!p) return NaN;
+  if(typeof p.ts_ms==='number'&&isFinite(p.ts_ms)) return p.ts_ms;
+  if(p.ts){
+    const s=String(p.ts).trim().replace(' +0800','+08:00');
+    const ms=Date.parse(s.replace(' ','T'));
+    return isFinite(ms)?ms:NaN;
+  }
+  return NaN;
+}
+const TREND_MS=3*24*3600*1000;
+function trendPoints(points,curLow,nowMs){
+  const cutoff=nowMs-TREND_MS;
+  const out=[];
+  (points||[]).forEach(function(p){
+    const low=parseLow(p.low);
+    const ms=histPointMs(p);
+    if(low==null||!isFinite(ms)||ms<cutoff) return;
+    out.push({ms:ms,low:low});
+  });
+  out.sort(function(a,b){return a.ms-b.ms});
+  if(curLow!=null&&isFinite(nowMs)){
+    const last=out.length?out[out.length-1]:null;
+    if(!last||nowMs-last.ms>60*1000) out.push({ms:nowMs,low:curLow});
+    else last.low=curLow;
+  }
+  return out;
+}
+function sparkSvg(pts){
+  const w=84,h=28,pad=2;
+  const lows=pts.map(function(p){return p.low});
+  let min=Math.min.apply(null,lows),max=Math.max.apply(null,lows);
+  if(max-min<1e-9){min-=0.001;max+=0.001}
+  const t0=pts[0].ms,span=Math.max(1,pts[pts.length-1].ms-t0);
+  const x=function(p){return pad+((p.ms-t0)/span)*(w-2*pad)};
+  const y=function(p){return pad+(1-(p.low-min)/(max-min))*(h-2*pad)};
+  const last=pts[pts.length-1].low,first=pts[0].low;
+  const down=last<first-1e-9,up=last>first+1e-9;
+  const color=down?'#1e8449':up?'#c0392b':'#78716c';
+  const ptsAttr=pts.map(function(p){return x(p).toFixed(1)+','+y(p).toFixed(1)}).join(' ');
+  return '<svg class="trend-spark" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><polyline fill="none" stroke="'+color+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="'+ptsAttr+'"/></svg>';
+}
+function trendCell(points,curLow,nowMs,err){
+  if(err) return '<td class="trend"><span class="trend-empty">—</span></td>';
+  const pts=trendPoints(points,curLow,nowMs);
+  if(pts.length<2) return '<td class="trend"><span class="trend-empty">—</span></td>';
+  const first=pts[0].low,last=pts[pts.length-1].low;
+  const cls=last<first-1e-9?'down':last>first+1e-9?'up':'flat';
+  const pct=first>0?((last-first)/first*100):0;
+  const arrow=cls==='down'?'▼':cls==='up'?'▲':'–';
+  const label=arrow+' '+Math.abs(pct).toFixed(1)+'%';
+  return '<td class="trend">'+sparkSvg(pts)+'<span class="trend-meta '+cls+'">'+label+'</span></td>';
 }
 async function load(){
   try{
     const mineP=loadMine();
-    const histP=loadHistLows();
+    const histP=loadHistories();
     const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
     const d=await r.json();
     const mine=await mineP;
-    const histLowMap=await histP;
+    const histAll=await histP;
+    const histLowMap={};Object.keys(histAll).forEach(function(k){if(histAll[k].best)histLowMap[k]=histAll[k].best});
     (function(){const b=document.getElementById('invRows');if(!b)return;const ks=Object.keys(mine);
       if(!ks.length){b.innerHTML='<tr><td colspan="4" class="none">成本表目前沒有填幣量的服</td></tr>';return}
       let tq=0;b.innerHTML=ks.map(function(k){const m=mine[k];tq+=myNum(m.qty);return '<tr><td>'+esc(k)+'</td><td>'+esc(m.qty)+'</td><td>'+esc(m.avg)+'</td><td>'+esc(m.cost)+'</td></tr>'}).join('')+
@@ -482,8 +543,11 @@ async function load(){
       const nameCell=curveSrv[x.name]
         ? `<td class="srv"><span class="srv-name">${esc(x.name)}</span>${athHtml}<button type="button" class="curve-btn" data-server="${esc(x.name)}">曲線</button></td>`
         : `<td class="srv">${esc(x.name)}${athHtml}</td>`;
+      const nowMs=(typeof d.updated_at_ts==='number'&&d.updated_at_ts>0)?d.updated_at_ts*1000:Date.now();
+      const histPts=(histAll[x.name]&&histAll[x.name].points)||[];
+      const trendHtml=trendCell(histPts,err?null:curLow,nowMs,err);
       return `<tr class="${esc(x.tag)}">${nameCell}`+
-        `<td class="low">${esc(x.low)}</td><td class="avg">${esc(x.avg)}</td><td class="my${my?' mine':''}">${my?esc(my.avg):pend}</td>`+
+        `<td class="low">${esc(x.low)}</td>${trendHtml}<td class="avg">${esc(x.avg)}</td><td class="my${my?' mine':''}">${my?esc(my.avg):pend}</td>`+
         `<td class="cost">${esc(x.cost)}</td><td class="my${my?' mine':''}">${my?esc(my.cost):pend}</td><td class="my${my?' mine':''}">${my?esc(my.p3):pend}</td>`+
         `<td class="my${my?' mine':''}">${my?esc(my.p4):pend}</td><td class="my${my?' mine':''}">${my?esc(my.qty):pend}</td></tr>`;
     }).join('');
