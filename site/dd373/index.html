@@ -110,6 +110,9 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
       .seen-card{flex:1 1 220px}
     }
     .curve-btn:hover,.curve-btn:focus{background:var(--teal);color:#fff}
+    .t td.srv{white-space:normal}
+    .ath-badge{display:inline-block;margin-top:3px;background:var(--amber-bg);color:#92400e;border:1px solid #f5d78a;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;line-height:1.35;letter-spacing:.02em}
+    .ath-badge .ath-meta{display:block;font-weight:600;font-size:10px;color:#b45309;letter-spacing:0}
     body.curve-open{overflow:hidden}
     .cmodal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
     .cmodal[hidden]{display:none}
@@ -154,6 +157,20 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
     <p class="seen-panel-note">單位：人民幣／萬。只存在這台裝置，不算進成本。</p>
     </div>
     <div class="seen-cards">
+      <div class="seen-card">
+        <div class="seen-card-name">太陽神阿波羅</div>
+        <label class="seen-low-box">
+          <span class="seen-low-row"><input class="seen-low" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="例如 1.0248" data-server="太陽神阿波羅" aria-label="太陽神阿波羅 我看過的最低價"><span class="unit">人民幣/萬</span></span>
+          <span class="seen-low-ts"></span>
+        </label>
+      </div>
+      <div class="seen-card">
+        <div class="seen-card-name">水蛇許德拉</div>
+        <label class="seen-low-box">
+          <span class="seen-low-row"><input class="seen-low" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="例如 1.0248" data-server="水蛇許德拉" aria-label="水蛇許德拉 我看過的最低價"><span class="unit">人民幣/萬</span></span>
+          <span class="seen-low-ts"></span>
+        </label>
+      </div>
       <div class="seen-card">
         <div class="seen-card-name">勝利女神雅典娜</div>
         <label class="seen-low-box">
@@ -246,6 +263,7 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
   <div class="legend">
     <span>均價比上一輪 <span class="r">▲ 變貴</span>／<span class="g">▼ 變便宜</span></span>
     <span>價格單位：人民幣／萬金</span>
+    <span><span class="ath-badge" style="margin-top:0;vertical-align:middle">歷史最低價</span> 這一服目前最低價（人民幣／萬）等於或低於該服曲線紀錄裡買方看過最便宜的一次，並標出那個價格和日期</span>
     <span><span class="pending">斜紋欄</span> 我的成本、3%、4%、幣量：待接訂單（需登入 DD373）</span>
   </div>
   <div class="only-sm pending" style="margin:4px 2px">手機版先隱藏「我的成本／3%／4%／幣量」欄（待接訂單）</div>
@@ -322,7 +340,7 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
 const MYCOLS=['myavg','__cost__','mycost','my0.03','my0.04','myqty'];
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const SEEN_KEY='dd373-seen-low';
-const curveSrv={'勝利女神雅典娜':1,'牛人彌諾陶洛斯':1,'戰神馬爾斯':1,'火神赫發斯特斯':1,'愛神邱比特':1,'蛇髮女墨杜沙':1,'冥王黑帝斯':1,'地獄犬刻耳柏洛斯':1,'天后海拉':1,'海神波塞頓':1};
+const curveSrv={'太陽神阿波羅':1,'水蛇許德拉':1,'勝利女神雅典娜':1,'牛人彌諾陶洛斯':1,'戰神馬爾斯':1,'火神赫發斯特斯':1,'愛神邱比特':1,'蛇髮女墨杜沙':1,'冥王黑帝斯':1,'地獄犬刻耳柏洛斯':1,'天后海拉':1,'海神波塞頓':1};
 function seenLoad(){
   try{const o=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}
 }
@@ -349,7 +367,7 @@ function seenCommit(inp,updateTime){
   const ts=inp.closest('.seen-low-box')&&inp.closest('.seen-low-box').querySelector('.seen-low-ts');
   if(ts) ts.textContent=(map[name]&&map[name].ts_ms)?fmtSeenTs(map[name].ts_ms):'';
 }
-const SEEN_HIST={'勝利女神雅典娜':'victory','牛人彌諾陶洛斯':'niuren','戰神馬爾斯':'mars','火神赫發斯特斯':'hephaestus','愛神邱比特':'cupid','蛇髮女墨杜沙':'medusa','冥王黑帝斯':'hades','地獄犬刻耳柏洛斯':'cerberus','天后海拉':'hera','海神波塞頓':'poseidon'};
+const SEEN_HIST={'太陽神阿波羅':'apollo','水蛇許德拉':'hydra','勝利女神雅典娜':'victory','牛人彌諾陶洛斯':'niuren','戰神馬爾斯':'mars','火神赫發斯特斯':'hephaestus','愛神邱比特':'cupid','蛇髮女墨杜沙':'medusa','冥王黑帝斯':'hades','地獄犬刻耳柏洛斯':'cerberus','天后海拉':'hera','海神波塞頓':'poseidon'};
 function seenFill(){
   const map=seenLoad();
   document.querySelectorAll('#seenPanel input.seen-low').forEach(function(inp){
@@ -391,12 +409,53 @@ async function loadMine(){
         m[name]={avg:avg.toFixed(4),cost:Math.round(c).toLocaleString('en-US'),p3:(Math.round(c/1.03/10)*10).toLocaleString('en-US'),p4:(Math.round(c/1.04/10)*10).toLocaleString('en-US'),qty:Math.round(qty).toLocaleString('en-US')}}});
     return m}catch(e){return {}}
 }
+function parseLow(v){
+  const n=parseFloat(String(v??'').replace(/,/g,''));
+  return (isFinite(n)&&n>0)?n:null;
+}
+function fmtAthTs(ts,tsMs){
+  let d=null;
+  if(typeof tsMs==='number'&&isFinite(tsMs)) d=new Date(tsMs);
+  else if(ts){
+    const s=String(ts).trim();
+    d=new Date(s.replace(' +0800','+08:00').replace(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})$/, '$1T$2+08:00'));
+  }
+  if(!d||isNaN(d.getTime())) return String(ts||'').slice(0,16);
+  return d.toLocaleString('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).replace('T',' ');
+}
+function bestLowOf(points){
+  let best=null;
+  (points||[]).forEach(function(p){
+    const low=parseLow(p.low);
+    if(low==null) return;
+    let ms=typeof p.ts_ms==='number'?p.ts_ms:NaN;
+    if(!isFinite(ms)&&p.ts) ms=Date.parse(String(p.ts).replace(' +0800','+08:00').replace(' ','T'));
+    if(!best||low<best.low-1e-12||(Math.abs(low-best.low)<1e-12&&isFinite(ms)&&(best.ts_ms==null||ms<best.ts_ms))){
+      best={low:low,ts:p.ts,ts_ms:isFinite(ms)?ms:undefined};
+    }
+  });
+  return best;
+}
+async function loadHistLows(){
+  const map={};
+  await Promise.all(Object.entries(SEEN_HIST).map(async function(ent){
+    const name=ent[0],file=ent[1];
+    try{
+      const h=await (await fetch('../history/'+file+'.json?t='+Date.now(),{cache:'no-store'})).json();
+      const best=bestLowOf(h.points);
+      if(best) map[name]=best;
+    }catch(e){}
+  }));
+  return map;
+}
 async function load(){
   try{
     const mineP=loadMine();
+    const histP=loadHistLows();
     const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
     const d=await r.json();
     const mine=await mineP;
+    const histLowMap=await histP;
     (function(){const b=document.getElementById('invRows');if(!b)return;const ks=Object.keys(mine);
       if(!ks.length){b.innerHTML='<tr><td colspan="4" class="none">成本表目前沒有填幣量的服</td></tr>';return}
       let tq=0;b.innerHTML=ks.map(function(k){const m=mine[k];tq+=myNum(m.qty);return '<tr><td>'+esc(k)+'</td><td>'+esc(m.qty)+'</td><td>'+esc(m.avg)+'</td><td>'+esc(m.cost)+'</td></tr>'}).join('')+
@@ -410,9 +469,19 @@ async function load(){
     const pend='<span title="成本表沒有這服的幣量">—</span>';
     document.getElementById('rows').innerHTML=(d.rows||[]).map(x=>{
       const err=x.tag==='error';const my=mine[x.name];
+      const curLow=parseLow(x.low);
+      const ath=histLowMap[x.name];
+      const atLow=!err&&curLow!=null&&ath&&curLow<=ath.low+1e-9;
+      let athHtml='';
+      if(atLow){
+        const isNew=curLow<ath.low-1e-9;
+        const when=isNew?fmtAthTs(d.updated_at):fmtAthTs(ath.ts,ath.ts_ms);
+        const price=(isNew?curLow:ath.low).toFixed(4);
+        athHtml=`<span class="ath-badge">歷史最低價<span class="ath-meta">${price} 人民幣／萬 · ${esc(when)}</span></span>`;
+      }
       const nameCell=curveSrv[x.name]
-        ? `<td class="srv"><span class="srv-name">${esc(x.name)}</span><button type="button" class="curve-btn" data-server="${esc(x.name)}">曲線</button></td>`
-        : `<td class="srv">${esc(x.name)}</td>`;
+        ? `<td class="srv"><span class="srv-name">${esc(x.name)}</span>${athHtml}<button type="button" class="curve-btn" data-server="${esc(x.name)}">曲線</button></td>`
+        : `<td class="srv">${esc(x.name)}${athHtml}</td>`;
       return `<tr class="${esc(x.tag)}">${nameCell}`+
         `<td class="low">${esc(x.low)}</td><td class="avg">${esc(x.avg)}</td><td class="my${my?' mine':''}">${my?esc(my.avg):pend}</td>`+
         `<td class="cost">${esc(x.cost)}</td><td class="my${my?' mine':''}">${my?esc(my.cost):pend}</td><td class="my${my?' mine':''}">${my?esc(my.p3):pend}</td>`+

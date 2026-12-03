@@ -63,6 +63,14 @@ SERVERS = (
         "name": "海神波塞頓",
         "path": ROOT / "site" / "history" / "poseidon.json",
     },
+    {
+        "name": "太陽神阿波羅",
+        "path": ROOT / "site" / "history" / "apollo.json",
+    },
+    {
+        "name": "水蛇許德拉",
+        "path": ROOT / "site" / "history" / "hydra.json",
+    },
 )
 
 INTERVAL_SEC = 30 * 60

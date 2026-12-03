@@ -36,8 +36,8 @@ OUT_JSON = os.path.join(HERE, 'site', 'dd373', 'data.json')
 URL = 'https://www.dd373.com/s-q0kacj-khkbh6-{code}-0-0-0-7mp223-0-0-0-0-0-{page}-0-0-0.html'
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
 SERVERS = {
-    '水蛇許德拉': 'mqnn8g',
     '太陽神阿波羅': 'jkf6hn',
+    '水蛇許德拉': 'mqnn8g',
     '火神赫發斯特斯': '5wmdmv',
     '戰神馬爾斯': '11w878',
     '冥王黑帝斯': 'tx17vd',
