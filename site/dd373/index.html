@@ -271,7 +271,7 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
     <span>均價比上一輪 <span class="r">▲ 變貴</span>／<span class="g">▼ 變便宜</span></span>
     <span>價格單位：人民幣／萬金</span>
     <span>三天走勢：近 72 小時最低價（人民幣／萬）小圖，只顯示在這張表，便宜往下；缺資料不補</span>
-    <span><span class="ath-badge" style="margin-top:0;vertical-align:middle">歷史最低價</span> 這一服目前最低價（人民幣／萬）等於或低於該服曲線紀錄裡買方看過最便宜的一次，並標出那個價格和日期</span>
+    <span><span class="ath-badge" style="margin-top:0;vertical-align:middle">歷史最低價</span> 這一服目前最低價（人民幣／萬）等於、低於或只比該服曲線紀錄裡買方看過最便宜的一次高 0.01 以內，並標出那個價格和日期</span>
     <span><span class="pending">斜紋欄</span> 我的成本、3%、4%、幣量：待接訂單（需登入 DD373）</span>
   </div>
   <div class="only-sm pending" style="margin:4px 2px">手機版先隱藏「我的成本／3%／4%／幣量」欄（待接訂單）</div>
@@ -532,7 +532,7 @@ async function load(){
       const err=x.tag==='error';const my=mine[x.name];
       const curLow=parseLow(x.low);
       const ath=histLowMap[x.name];
-      const atLow=!err&&curLow!=null&&ath&&curLow<=ath.low+1e-9;
+      const atLow=!err&&curLow!=null&&ath&&curLow<=ath.low+0.01+1e-9;
       let athHtml='';
       if(atLow){
         const isNew=curLow<ath.low-1e-9;
