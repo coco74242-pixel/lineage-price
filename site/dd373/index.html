@@ -145,6 +145,19 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
 .inv th:first-child,.inv td:first-child{text-align:left}
 .inv .tot td{font-weight:700;border-bottom:none}
 .inv .none{color:#78716c}
+.pred{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.pred h2{font-size:15px;margin:0 0 2px;font-weight:800}
+.pred .pnote{font-size:12px;color:var(--muted);margin:0 0 8px}
+.pred-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.pred-card{border:1px solid #e7e5e4;border-radius:8px;background:#fff;padding:7px 9px;font-size:13px;line-height:1.5}
+.pred-card .pn{font-weight:800;font-size:14px;margin-right:6px}
+.pred-chip{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800;margin:0 3px 3px 0;border:1px solid transparent}
+.pred-chip.hot{background:#fee2e2;color:#b91c1c;border-color:#fecaca}.pred-chip.warm{background:#fef3c7;color:#92400e;border-color:#f5d78a}.pred-chip.cold{background:#dbeafe;color:#1d4ed8;border-color:#bfdbfe}
+.pred-chip.good{background:#dcfce7;color:#166534;border-color:#bbf7d0}.pred-chip.bad{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.pred-chip.few{background:#dcfce7;color:#166534;border-color:#bbf7d0}.pred-chip.many{background:#fee2e2;color:#b91c1c;border-color:#fecaca}.pred-chip.mid{background:#f5f5f4;color:#57534e;border-color:#e7e5e4}
+.pred-chip.warn{background:#fef3c7;color:#92400e;border-color:#f5d78a}
+.pred-txt{margin-top:2px}.pred-txt b.pos{color:#16a34a}.pred-txt b.neg{color:#dc2626}
+.pred-card.thin{opacity:.85}
 </style>
 </head>
 <body>
@@ -277,6 +290,11 @@ footer{margin-top:8px;color:var(--muted);font-size:11.5px}
   <div class="only-sm pending" style="margin:4px 2px">手機版先隱藏「我的成本／3%／4%／幣量」欄（待接訂單）</div>
   </div>
   </div>
+  <section class="pred" id="predBox" aria-label="當下預判情況">
+    <h2>當下預判情況 <span class="unit" id="predNow"></span></h2>
+    <p class="pnote" id="predNote">載入中…</p>
+    <div class="pred-grid" id="predGrid"></div>
+  </section>
   <section class="calc" aria-label="利潤計算">
     <h2>利潤計算</h2>
     <div class="row">
@@ -669,5 +687,99 @@ load();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="../history/chart.js" data-url="../history/victory.json"></script>
+<script>
+(function(){
+var NAMES={'愛神邱比特':'aishen','地獄犬刻耳柏洛斯':'diyu','冥王黑帝斯':'mingwang','火神赫發斯特斯':'huoshen','戰神馬爾斯':'zhanshen','海神波塞頓':'haishen','牛人彌諾陶洛斯':'niuren','天后海拉':'tianhou','勝利女神雅典娜':'shengli','太陽神阿波羅':'taiyang','蛇髮女墨杜沙':'shefa','水蛇許德拉':'shuishe'};
+var P=null,SITE={},lastKey='',loaded=false;
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/[,\s]/g,''));return isFinite(n)&&n>0?n:null}
+function taipeiNow(){var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),h=0,m=0;
+  f.forEach(function(p){if(p.type==='hour')h=parseInt(p.value,10)%24;if(p.type==='minute')m=parseInt(p.value,10)});return {h:h,m:m}}
+function pad(n){return (n<10?'0':'')+n}
+function labelOf(h){var a=Math.floor(h/2)*2;return pad(a)+'-'+pad(a+2)}
+function inList(l,x){return Array.isArray(l)&&l.indexOf(x)>=0}
+function med(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0}
+function fmtInt(n){return Math.round(n).toLocaleString('en-US')}
+function pct(x){return (x>=0?'+':'−')+Math.abs(x).toFixed(1)+'%'}
+function cleanDate(s){var m=/^\d{4}-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/.exec(s||'');return m?(+m[1])+'/'+(+m[2])+' '+m[3]:(s||'')}
+function judge(s,L){
+  var B=null;(s.buckets||[]).forEach(function(b){if(b.label===L)B=b});if(!B)return null;
+  var bs=s.buckets,mx=0,mn=1e9;bs.forEach(function(b){mx=Math.max(mx,b.avg_people_per_hour||0);mn=Math.min(mn,b.avg_people_per_hour||0)});
+  var ap=B.avg_people_per_hour||0,best=s.best||{};
+  var heat=(inList(best.busy,L)||ap>=0.8*mx)?'hot':(ap<0.35*mx||ap<=mn)?'cold':'warm';
+  var easy=inList(best.easy_deal,L)||(B.inferred_deals||0)>0||(B.buyers||0)>=3;
+  var hard=!easy&&inList(best.no_buyer_buckets,L)&&(B.inferred_deals||0)===0;
+  var sl=bs.map(function(b){return b.sellers||0}),smax=Math.max.apply(null,sl),sm=med(sl);
+  var comp=inList(best.few_competitors,L)?'few':((B.sellers||0)>=smax&&smax>0||((B.sellers||0)>=1.5*sm&&(B.sellers||0)>=6))?'many':'mid';
+  return {B:B,heat:heat,easy:easy,hard:hard,comp:comp,thin:ap<0.5};
+}
+function costFor(key,s){
+  // 成本沿用網站既有來源：成本表「幣量成本」（我的成本，庫存 ≥180 萬才用）→ 否則 DD373 市價成本（表格「成本 1台幣=多少金」）；站上沒這一服才退回 predict 檔裡的成本
+  var r=SITE[key];
+  if(r){var mine=r.mine,mk=num(r.market);
+    if(mine&&num(mine.cost)&&num(mine.qty)>=180) return {v:num(mine.cost),src:'表上成本'};
+    if(mk) return {v:mk,src:'市價成本'};}
+  var c=s.costs||{};
+  if(c.applied&&c.applied_cost) return {v:c.applied_cost,src:c.applied==='sheet'?'表上成本':'市價成本'};
+  return null;
+}
+function text(s,J,cost,L){
+  var R=s.recommend||{},w=(R.windows||[]).join('、'),med=num(R.last_day_sell_median),buy=num(R.window_buy_median)||num(R.last_day_buy_median),t='';
+  var wtxt=w?'建議在 '+w+' 掛':'';
+  if(med==null){return (wtxt?wtxt+'單。':'')+'最近一天沒有賣單紀錄可參考。'+(buy?'買家出價中位數 1:'+fmtInt(buy)+'。':'')}
+  var price=Math.round(med/5)*5;
+  if(!cost){return (wtxt?wtxt+'單。':'')+'最近一天市況中位數 1:'+fmtInt(med)+(buy?'，買家出價中位數 1:'+fmtInt(buy):'')+'。此服沒有表上或 DD373 成本，無法判斷利潤是否達 3%。'}
+  var ceil=Math.floor(cost.v/1.03),pf=cost.v/price-1,mf=cost.v/med-1;
+  if(pf>=0.03-1e-9){
+    return wtxt+' 1:'+fmtInt(price)+'，'+cost.src+'利潤 <b class="pos">'+pct(pf*100)+'</b>（達 3%；要 3% 得掛 ≤'+fmtInt(ceil)+'）。'+(buy?'買家在好開單時段出價中位數 1:'+fmtInt(buy)+'。':'');
+  }
+  return (wtxt?wtxt+'單。':'')+'最近一天市況中位數 1:'+fmtInt(med)+'，'+cost.src+' <b class="neg">'+pct(mf*100)+'</b>，不到 3%。要 3% 得掛 ≤'+fmtInt(ceil)+'。'+(buy?'買家出價中位數 1:'+fmtInt(buy)+'，'+(buy>ceil?'對不上。':'可以接。'):'');
+}
+function incomplete(s){
+  var cv=s.coverage||{},days=cv.analysed_days||[],f=cv.first_message||'';
+  var firstDay=days[0]||'';
+  var late=firstDay&&f&&f>firstDay+' 00:00';
+  if(days.length<3||late) return '此服只讀到 '+cleanDate(f)+' 起，不是三天完整資料';
+  return '';
+}
+function render(){
+  var box=document.getElementById('predGrid'),note=document.getElementById('predNote'),nowEl=document.getElementById('predNow');
+  if(!box) return;
+  var t=taipeiNow(),L=labelOf(t.h);
+  nowEl.textContent='台北時間 '+pad(t.h)+':'+pad(t.m)+'，時段 '+L;
+  if(!P){note.textContent=loaded?'時段分析資料讀不到，暫時無法預判。':'載入中…';box.innerHTML='';return}
+  note.textContent='依台北時間現在所在的 2 小時時段判斷（三天 LINE 群時段統計，分析於 '+(P.meta&&P.meta.generated||'—')+'）。利潤率 = 成本 ÷ 售價比例 − 1，目標 3%，未扣 8591 手續費；成本用本頁成本表／DD373 市價成本。只是統計預判，不保證成交。';
+  var order=Object.keys(NAMES).map(function(n){return NAMES[n]}).filter(function(k){return P.servers[k]});
+  Object.keys(P.servers).forEach(function(k){if(order.indexOf(k)<0)order.push(k)});
+  box.innerHTML=order.map(function(k){
+    var s=P.servers[k],J=judge(s,L),disp=(SITE[k]&&SITE[k].name)||s.server;
+    if(!J) return '<div class="pred-card"><span class="pn">'+esc(s.server)+'</span><div class="pred-txt">沒有 '+L+' 時段的資料。</div></div>';
+    var cost=costFor(k,s),inc=incomplete(s),chips='';
+    chips+='<span class="pred-chip '+J.heat+'">'+({hot:'熱',warm:'溫',cold:'冷'})[J.heat]+'</span>';
+    chips+=J.easy?'<span class="pred-chip good">好開單</span>':J.hard?'<span class="pred-chip bad">難開單</span>':'<span class="pred-chip mid">開單普通</span>';
+    chips+='<span class="pred-chip '+J.comp+'">'+({few:'對手少',many:'對手多',mid:'對手普通'})[J.comp]+'</span>';
+    if(inc) chips+='<span class="pred-chip warn">資料不完整</span>';
+    else if(J.thin) chips+='<span class="pred-chip warn">樣本薄</span>';
+    return '<div class="pred-card'+(J.thin?' thin':'')+'"><span class="pn">'+esc(s.server)+'</span><span class="unit" style="margin:0">現在 '+L+'</span><div>'+chips+'</div>'+
+      '<div class="pred-txt">'+text(s,J,cost,L)+(inc?' <span style="color:#92400e">（'+esc(inc)+'）</span>':'')+(J.thin&&!inc?' <span style="color:#92400e">（這個時段發言很少，不要硬判）</span>':'')+'</div></div>';
+  }).join('');
+}
+async function loadSite(){
+  try{
+    var d=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json(),mine={};
+    try{mine=await loadMine()}catch(e){}
+    var m={};(d.rows||[]).forEach(function(x){var k=NAMES[x.name];if(k&&x.tag!=='error')m[k]={name:x.name,market:x.cost,mine:mine[x.name]||null}});
+    SITE=m;
+  }catch(e){}
+}
+async function loadPred(){
+  try{var r=await fetch('predict.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;var j=await r.json();if(j&&j.servers)P=j}catch(e){}
+  loaded=true;
+}
+async function refresh(){await Promise.all([loadSite(),loadPred()]);render()}
+refresh();
+setInterval(refresh,5*60*1000);
+setInterval(function(){var t=taipeiNow(),k=labelOf(t.h)+':'+t.m;if(k!==lastKey){lastKey=k;render()}},15*1000);
+})();
+</script>
 </body>
 </html>

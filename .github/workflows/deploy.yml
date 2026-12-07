@@ -29,6 +29,8 @@ jobs:
             git show FETCH_HEAD:site/history/$f > /tmp/$f 2>/dev/null && mv /tmp/$f site/history/$f || true
           done
           git show FETCH_HEAD:site/dd373/price_log.csv > /tmp/price_log.csv 2>/dev/null && mv /tmp/price_log.csv site/dd373/price_log.csv || true
+          # 當下預判情況的時段分析（盯盤檔去識別後由 box 放進 live）：live 有就蓋上去，沒有就保留 main 上的檔
+          git show FETCH_HEAD:site/dd373/predict.json > /tmp/predict.json 2>/dev/null && mv /tmp/predict.json site/dd373/predict.json || true
           # 匯率給 Google 試算表 IMPORTDATA 用（只取 data.json 裡的 rate，不改抓取邏輯）
           python3 -c "import json;r=json.load(open('site/dd373/data.json')).get('rate');open('site/dd373/rate.csv','w').write(str(r) if isinstance(r,(int,float)) and 3<r<7 else '')"
       - uses: actions/upload-pages-artifact@v3
