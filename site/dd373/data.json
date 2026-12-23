@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-23 07:44:37",
- "updated_at_ts": 1797983077.8273838,
+ "updated_at": "2026-12-23 07:59:38",
+ "updated_at_ts": 1797983978.2621024,
  "budget_twd": 50000,
  "interval_min": 5,
  "margins": [
@@ -8,7 +8,7 @@
   0.04
  ],
  "ok": true,
- "status": "07:44:37  匯率 4.998（臺銀現金賣出 12/22）；抓價失敗 7 服：火神赫發斯特斯、戰神馬爾斯、冥王黑帝斯、勝利女神雅典娜、愛神邱比特、蛇髮女墨杜沙、牛人彌諾陶洛斯",
+ "status": "07:59:38  匯率 4.998（臺銀現金賣出 12/22）",
  "rate": 4.998,
  "rate_text": "4.998",
  "rate_day": "2026/12/22",
@@ -35,31 +35,73 @@
   },
   {
    "name": "火神赫發斯特斯",
-   "error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.dd373.com/s-q0kacj-khkbh6-5wmdmv-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-5wmdmv-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
+   "low": 0.869,
+   "avg": 0.8721407909947327,
+   "bought": 11470.619999999999,
+   "spent_twd": 49999.9700088,
+   "rate": 4.998,
+   "cost_per_twd": 2294.125376071459,
+   "n": 15
   },
   {
    "name": "戰神馬爾斯",
-   "error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.dd373.com/s-q0kacj-khkbh6-11w878-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-11w878-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
+   "low": 0.891,
+   "avg": 0.8920981651376148,
+   "bought": 10900.0,
+   "spent_twd": 48599.90226,
+   "rate": 4.998,
+   "cost_per_twd": 2242.8028644352253,
+   "n": 12
   },
   {
    "name": "冥王黑帝斯",
-   "error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.dd373.com/s-q0kacj-khkbh6-tx17vd-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-tx17vd-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
+   "low": 0.925,
+   "avg": 0.9528280410356619,
+   "bought": 10235.0,
+   "spent_twd": 48741.470610000004,
+   "rate": 4.998,
+   "cost_per_twd": 2099.854573920087,
+   "n": 16
   },
   {
    "name": "勝利女神雅典娜",
-   "error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.dd373.com/s-q0kacj-khkbh6-tmmbgw-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-tmmbgw-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
+   "low": 0.8,
+   "avg": 0.8167158840889703,
+   "bought": 12249.05,
+   "spent_twd": 49999.96051260001,
+   "rate": 4.998,
+   "cost_per_twd": 2449.8119347340753,
+   "n": 25
   },
   {
    "name": "愛神邱比特",
-   "error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.dd373.com/s-q0kacj-khkbh6-7ge16s-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-7ge16s-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
+   "low": 0.798,
+   "avg": 0.8487390085829393,
+   "bought": 11418.0,
+   "spent_twd": 48435.128196000005,
+   "rate": 4.998,
+   "cost_per_twd": 2357.379948246519,
+   "n": 13
   },
   {
    "name": "蛇髮女墨杜沙",
-   "error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.dd373.com/s-q0kacj-khkbh6-f8kbht-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-f8kbht-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
+   "low": 0.7985,
+   "avg": 0.8106207400194743,
+   "bought": 12324.0,
+   "spent_twd": 49930.469820000006,
+   "rate": 4.998,
+   "cost_per_twd": 2468.2323327675826,
+   "n": 18
   },
   {
    "name": "牛人彌諾陶洛斯",
-   "error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.dd373.com/s-q0kacj-khkbh6-8k682m-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-8k682m-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
+   "low": 0.8434,
+   "avg": 0.8444810764177596,
+   "bought": 11846.33,
+   "spent_twd": 49999.99954697999,
+   "rate": 4.998,
+   "cost_per_twd": 2369.266021466498,
+   "n": 18
   },
   {
    "name": "地獄犬刻耳柏洛斯",
@@ -97,8 +139,8 @@
   "太陽神阿波羅": 0.9663,
   "火神赫發斯特斯": 0.8721,
   "戰神馬爾斯": 0.8921,
-  "冥王黑帝斯": 0.9618,
-  "勝利女神雅典娜": 0.8154,
+  "冥王黑帝斯": 0.9528,
+  "勝利女神雅典娜": 0.8167,
   "愛神邱比特": 0.8487,
   "蛇髮女墨杜沙": 0.8106,
   "牛人彌諾陶洛斯": 0.8445,
@@ -125,38 +167,59 @@
   },
   {
    "name": "火神赫發斯特斯",
-   "low": "抓價失敗",
-   "tag": "error"
+   "low": "0.8690",
+   "avg": "0.8721",
+   "rate": "4.998",
+   "cost": "2,294",
+   "tag": ""
   },
   {
    "name": "戰神馬爾斯",
-   "low": "抓價失敗",
-   "tag": "error"
+   "low": "0.8910",
+   "avg": "0.8921",
+   "rate": "4.998",
+   "cost": "2,243",
+   "tag": ""
   },
   {
    "name": "冥王黑帝斯",
-   "low": "抓價失敗",
-   "tag": "error"
+   "low": "0.9250",
+   "avg": "0.9528",
+   "rate": "4.998",
+   "cost": "2,100",
+   "tag": "down"
   },
   {
    "name": "勝利女神雅典娜",
-   "low": "抓價失敗",
-   "tag": "error"
+   "low": "0.8000",
+   "avg": "0.8167",
+   "rate": "4.998",
+   "cost": "2,450",
+   "tag": "up"
   },
   {
    "name": "愛神邱比特",
-   "low": "抓價失敗",
-   "tag": "error"
+   "low": "0.7980",
+   "avg": "0.8487",
+   "rate": "4.998",
+   "cost": "2,357",
+   "tag": ""
   },
   {
    "name": "蛇髮女墨杜沙",
-   "low": "抓價失敗",
-   "tag": "error"
+   "low": "0.7985",
+   "avg": "0.8106",
+   "rate": "4.998",
+   "cost": "2,468",
+   "tag": ""
   },
   {
    "name": "牛人彌諾陶洛斯",
-   "low": "抓價失敗",
-   "tag": "error"
+   "low": "0.8434",
+   "avg": "0.8445",
+   "rate": "4.998",
+   "cost": "2,369",
+   "tag": ""
   },
   {
    "name": "地獄犬刻耳柏洛斯",
