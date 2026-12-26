@@ -1,6 +1,6 @@
 {
- "updated_at": "2026-12-26 20:13:29",
- "updated_at_ts": 1798287209.530467,
+ "updated_at": "2026-12-26 20:28:28",
+ "updated_at_ts": 1798288108.8020084,
  "budget_twd": 50000,
  "interval_min": 5,
  "margins": [
@@ -8,7 +8,7 @@
   0.04
  ],
  "ok": true,
- "status": "20:13:29  匯率 5.009（臺銀現金賣出 12/26）；抓價失敗 9 服：戰神馬爾斯、冥王黑帝斯、勝利女神雅典娜、愛神邱比特、蛇髮女墨杜沙、牛人彌諾陶洛斯、地獄犬刻耳柏洛斯、天后海拉、海神波塞頓",
+ "status": "20:28:28  匯率 5.009（臺銀現金賣出 12/26）；抓價失敗 11 服：水蛇許德拉、火神赫發斯特斯、戰神馬爾斯、冥王黑帝斯、勝利女神雅典娜、愛神邱比特、蛇髮女墨杜沙、牛人彌諾陶洛斯、地獄犬刻耳柏洛斯、天后海拉、海神波塞頓",
  "rate": 5.009,
  "rate_text": "5.009",
  "rate_day": "2026/12/26",
@@ -21,27 +21,15 @@
    "spent_twd": 49999.97333817101,
    "rate": 5.009,
    "cost_per_twd": 2594.16338330281,
-   "n": 69
+   "n": 68
   },
   {
    "name": "水蛇許德拉",
-   "low": 0.668,
-   "avg": 0.6697441632716596,
-   "bought": 14904.24,
-   "spent_twd": 49999.97698973201,
-   "rate": 5.009,
-   "cost_per_twd": 2980.849371802858,
-   "n": 43
+   "error": "Page.goto: Page crashed\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-mqnn8g-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
   },
   {
    "name": "火神赫發斯特斯",
-   "low": 0.6913,
-   "avg": 0.6925253585169638,
-   "bought": 14295.0,
-   "spent_twd": 49587.346849999994,
-   "rate": 5.009,
-   "cost_per_twd": 2882.791862860072,
-   "n": 61
+   "error": "Page.goto: Page crashed\nCall log:\n  - navigating to \"https://www.dd373.com/s-q0kacj-khkbh6-5wmdmv-0-0-0-7mp223-0-0-0-0-0-1-0-0-0.html\", waiting until \"domcontentloaded\"\n"
   },
   {
    "name": "戰神馬爾斯",
@@ -101,23 +89,17 @@
    "avg": "0.7696",
    "rate": "5.009",
    "cost": "2,594",
-   "tag": "down"
+   "tag": ""
   },
   {
    "name": "水蛇許德拉",
-   "low": "0.6680",
-   "avg": "0.6697",
-   "rate": "5.009",
-   "cost": "2,981",
-   "tag": "down"
+   "low": "抓價失敗",
+   "tag": "error"
   },
   {
    "name": "火神赫發斯特斯",
-   "low": "0.6913",
-   "avg": "0.6925",
-   "rate": "5.009",
-   "cost": "2,883",
-   "tag": ""
+   "low": "抓價失敗",
+   "tag": "error"
   },
   {
    "name": "戰神馬爾斯",
